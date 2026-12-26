@@ -1,10 +1,39 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Зимняя серия • 08.01.2027</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10080c;color:#fff;font:16px system-ui;text-align:center}main{display:flex;flex-direction:column;min-height:620px;height:100svh;padding:22px 12px;align-items:center;background:radial-gradient(ellipse at 50% 46%,var(--glow,#9e2027),transparent 68%),linear-gradient(#140910,#201015 78%,#10080c);overflow:hidden}header{letter-spacing:.22em;font-size:12px;color:#ffe2b3;font-weight:600}h1{font:italic clamp(29px,5vw,54px) Georgia;margin:8px 0 0}section{position:relative;width:100%;flex:1;min-height:260px}section:before{content:"";position:absolute;bottom:2%;left:25%;width:50%;height:9%;background:radial-gradient(ellipse,#0009,transparent 67%)}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}button,a{color:white;cursor:pointer;background:#ffffff0d;border:1px solid #ffffff47;border-radius:30px;padding:10px 18px;font:inherit}button:hover,a:hover,a.active{background:#fff2d7;color:#2b1414}nav{display:flex;gap:8px;justify-content:center}a{border-radius:14px;text-decoration:none;display:grid;gap:5px;justify-items:center;padding:7px;width:clamp(96px,29vw,172px);font-size:14px}img{width:100%;height:52px;object-fit:contain;border-radius:6px}footer{display:flex;gap:10px;margin:6px 0 18px}#fallback{height:100%;width:100%;position:absolute;inset:0;object-fit:contain;animation:spin 9s infinite linear}@keyframes spin{to{transform:rotateY(360deg)}}small{margin-top:9px;color:#ecd6cb}
+*{box-sizing:border-box}body{margin:0;background:#10080c;color:#fff;font:16px system-ui;text-align:center}main{display:flex;flex-direction:column;min-height:620px;height:100svh;padding:22px 12px;align-items:center;background:radial-gradient(ellipse at 50% 46%,var(--glow,#9e2027),transparent 68%),linear-gradient(#140910,#201015 78%,#10080c);overflow:hidden}header{letter-spacing:.22em;font-size:12px;color:#ffe2b3;font-weight:600}h1{font:italic clamp(29px,5vw,54px) Georgia;margin:8px 0 0}section{position:relative;width:100%;flex:1;min-height:260px;overflow:hidden}section:before{content:"";position:absolute;bottom:2%;left:25%;width:50%;height:9%;background:radial-gradient(ellipse,#0009,transparent 67%)}canvas{position:absolute;inset:0;max-width:100%;max-height:100%;touch-action:none;cursor:grab}button,a{color:white;cursor:pointer;background:#ffffff0d;border:1px solid #ffffff47;border-radius:30px;padding:10px 18px;font:inherit}button:hover,a:hover,a.active{background:#fff2d7;color:#2b1414}nav{display:flex;gap:8px;justify-content:center}a{border-radius:14px;text-decoration:none;display:grid;gap:5px;justify-items:center;padding:7px;width:clamp(96px,29vw,172px);font-size:14px}img{width:100%;height:52px;object-fit:contain;border-radius:6px}footer{display:flex;gap:10px;margin:6px 0 18px}#fallback{height:100%;width:100%;position:absolute;inset:0;object-fit:contain;animation:spin 9s infinite linear}@keyframes spin{to{transform:rotateY(360deg)}}small{margin-top:9px;color:#ecd6cb}
+footer{flex-wrap:wrap;justify-content:center;max-width:100%;gap:8px} #musicToggle[aria-pressed="true"]{border-color:#f5ba72;background:#ffffff12} @media(max-width:480px){footer{gap:5px}footer button{font-size:13px;padding:9px 11px}main{padding-bottom:12px}}
 </style>
 <main><header>ЗИМНЯЯ СЕРИЯ · 08.01.2027</header><h1></h1><section></section><small>Потяните, чтобы повернуть</small>
-<footer><button id="pause">Пауза</button><button id="reset">Вид спереди</button></footer>
-</main>
+<footer><button id="pause">Пауза</button><button id="reset">Вид спереди</button><button id="musicToggle" type="button" aria-pressed="false">♪ Вкл. звук</button></footer>
+<audio id="holidayMusic" src="./jingle-bells.mp3" autoplay loop preload="auto" playsinline></audio>
+</main><script>(()=> {
+ const audio=document.getElementById('holidayMusic'),button=document.getElementById('musicToggle');
+ let userOff=false;
+ function refresh(){
+   const playing=!audio.paused;
+   button.textContent=playing?'♪ Выкл. звук':'♪ Вкл. звук';
+   button.setAttribute('aria-pressed',String(playing));
+   button.setAttribute('aria-label',playing?'Выключить новогоднюю музыку':'Включить новогоднюю музыку');
+ }
+ function start(){
+   if(userOff||!audio.paused)return;
+   try{const p=audio.play();if(p&&p.catch)p.catch(refresh);}catch(err){refresh();}
+ }
+ function unlock(e){
+   if(e.target instanceof Element&&e.target.closest('#musicToggle'))return;
+   if(!userOff&&audio.paused)start();
+ }
+ button.addEventListener('click',()=>{
+   if(!audio.paused){userOff=true;audio.autoplay=false;audio.pause();}
+   else{userOff=false;start();}
+   refresh();
+ });
+ ['play','playing','pause','ended','error'].forEach(e=>audio.addEventListener(e,refresh));
+ // Browsers that allow audible autoplay play on entry. Otherwise wait for the first real gesture.
+ ['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>document.addEventListener(e,unlock,{capture:true,passive:true}));
+ refresh();start();
+})();
+</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -25,13 +54,79 @@ function add(k,g,m,y=0){let a=new T.Mesh(g,m);a.position.y=y;models[k].add(a);re
 function lat(k,m,...pts){return add(k,new T.LatheGeometry(pts.map(([x,y])=>new T.Vector2(x,y)),128),m)}
 function cyl(k,rad,h,y,m){return add(k,new T.CylinderGeometry(rad,rad,h,128),m,y)}
 function rim(k,rad,y,w,m){add(k,new T.TorusGeometry(rad,w,12,120),m,y).rotation.x=Math.PI/2}
-lat(0,cola,[0,-2.35],[.58,-2.35],[.74,-2.31],[.81,-2.16],[.8,-1.9],[.68,-1.36],[.68,-1.2],[.78,-.82],[.79,-.7],[.79,.65],[.82,.81],[.81,1],[.75,1.17],[.58,1.41],[.36,1.65],[.27,1.9],[.27,2.22],[0,2.22])
-for(let j=0;j<6;j++){let a=j*Math.PI/3,m=add(0,new T.SphereGeometry(.29,32,24),cola,-2.12);m.scale.y=1.12;m.position.x=.52*Math.sin(a);m.position.z=.52*Math.cos(a)}
-for(let [y,w] of [[-.79,.78],[.74,.8],[1.96,.32],[2.04,.28]])rim(0,w,y,.035,cola)
-maps[0].offset.x=.437;maps[0].repeat.y=565/682;maps[0].offset.y=53/682
-cyl(0,.795,1.32,0,mat(0xffffff,95,0x333333,maps[0]))
-cyl(0,.322,.32,2.25,red);rim(0,.31,2.09,.026,red)
-for(let j=0;j<56;j++){let a=j*Math.PI/28,b=cyl(0,.009,.25,2.26,red);b.position.x=.322*Math.cos(a);b.position.z=.322*Math.sin(a)}
+/* PET bottle: silhouette and level reconstructed from the supplied reference photo. */
+const PET_K=0;
+const profile=[
+[0,-2.355],[.17,-2.355],[.32,-2.354],[.43,-2.351],[.52,-2.323],[.58,-2.285],
+[.63,-2.22],[.672,-2.12],[.688,-2.01],[.69,-1.91],[.68,-1.82],
+[.665,-1.70],[.649,-1.56],[.642,-1.44],[.645,-1.32],[.658,-1.2],
+[.677,-1.08],[.69,-.93],[.701,-.72],[.709,-.50],[.719,-.27],
+[.729,-.02],[.735,.20],[.737,.39],[.734,.50],[.727,.59],
+[.711,.70],[.682,.81],[.645,.93],[.598,1.05],[.55,1.16],
+[.504,1.28],[.453,1.39],[.405,1.50],[.363,1.61],[.326,1.72],
+[.292,1.84],[.276,1.94],[.275,2.02],[.278,2.14],[.278,2.19],[0,2.19]];
+function radiusAt(y){for(let j=1;j<profile.length;j++){const [r0,y0]=profile[j-1],[r1,y1]=profile[j];if(y>=y0&&y<=y1&&y1>y0)return r0+(r1-r0)*(y-y0)/(y1-y0)}return .278}
+let envCanvas=document.createElement('canvas'); envCanvas.width=768;envCanvas.height=384;
+let ec=envCanvas.getContext('2d');
+let gr=ec.createLinearGradient(0,0,0,384);gr.addColorStop(0,'#777575');gr.addColorStop(.38,'#393232');gr.addColorStop(.72,'#181515');gr.addColorStop(1,'#080707');ec.fillStyle=gr;ec.fillRect(0,0,768,384);
+function panel(x,y,w,h,brightness){let g=ec.createLinearGradient(x,y,x+w,y);g.addColorStop(0,'rgba(255,249,235,0)');g.addColorStop(.12,'rgba(255,249,235,'+brightness+')');g.addColorStop(.88,'rgba(255,249,235,'+brightness+')');g.addColorStop(1,'rgba(255,249,235,0)');ec.fillStyle=g;ec.fillRect(x,y,w,h)}
+panel(72,35,43,250,.89);panel(165,58,90,210,.35);panel(434,12,58,265,.68);panel(620,75,21,205,.92);panel(296,10,135,35,.55);
+let et=new T.CanvasTexture(envCanvas);et.mapping=T.EquirectangularReflectionMapping;et.colorSpace=T.SRGBColorSpace;
+if(r){let pm=new T.PMREMGenerator(r);let rt=pm.fromEquirectangular(et);scene.environment=rt.texture;pm.dispose()}
+let liquidMat=new T.MeshPhysicalMaterial({color:0x080201,roughness:.29,metalness:0,clearcoat:.48,clearcoatRoughness:.13,envMapIntensity:.55});
+let petMat=new T.ShaderMaterial({
+transparent:true,depthWrite:false,side:T.FrontSide,
+vertexShader:`varying vec3 vn;varying vec3 vp;varying vec3 op;
+void main(){op=position;vec4 p=modelViewMatrix*vec4(position,1.0);vp=p.xyz;vn=normalize(normalMatrix*normal);gl_Position=projectionMatrix*p;}`,
+fragmentShader:`varying vec3 vn;varying vec3 vp;varying vec3 op;
+void main(){vec3 N=normalize(vn),V=normalize(-vp);
+float f=pow(1.0-max(0.0,dot(N,V)),2.35);
+float l=pow(max(0.0,dot(N,normalize(vec3(-.62,.20,1.0)))),55.0);
+float strip=exp(-pow((N.x+.47)/.075,2.0))*smoothstep(.04,.6,N.z)
++ .55*exp(-pow((N.x-.57)/.12,2.0))*smoothstep(.02,.7,N.z);
+float spec=l*.13+strip*.15;
+float alpha=clamp(.017+.48*f+spec,0.0,.65);
+vec3 col=mix(vec3(.68,.64,.61),vec3(1.0,.97,.92),clamp(f+spec*2.,0.,1.));
+gl_FragColor=vec4(col,alpha);
+}`});
+let ringPET=new T.MeshPhysicalMaterial({color:0xf6e5dd,transparent:true,opacity:.27,roughness:.14,metalness:0,clearcoat:1,envMapIntensity:1.2,depthWrite:false});
+function petLathe(points,material,isFluid=false){
+ const g=new T.LatheGeometry(points.map(([a,b])=>new T.Vector2(a,b)),160);
+ let v=g.attributes.position;
+ for(let n=0;n<v.count;n++){
+  let x=v.getX(n),y=v.getY(n),z=v.getZ(n),rad=Math.hypot(x,z),ang=Math.atan2(x,z);
+  if(y<-1.95&&rad>.005){
+   let k=Math.max(0,Math.min(1,(-1.95-y)/.40)),lobe=Math.cos(5*ang);
+   let bulge=k*k*(.055*lobe-.018);
+   let rr=Math.max(.001,rad+bulge*Math.min(1,rad/.4));
+   let footLift=k*k*.085*(1-lobe)*.5*Math.min(1,rad/.25);
+   v.setXYZ(n,x*rr/rad,y+footLift,z*rr/rad);
+  }
+ }
+ v.needsUpdate=true;g.computeVertexNormals();
+ const mesh=add(PET_K,g,material);if(!isFluid)mesh.renderOrder=3;return mesh;
+}
+const fillY=.96;const fr=radiusAt(fillY)-.016;
+let liquidProfile=profile.filter(([rr,yy])=>yy<fillY).map(([rr,yy])=>[Math.max(0,rr-.016),yy+.008]);
+liquidProfile.push([fr,fillY-.017],[fr-.002,fillY],[0,fillY]);
+petLathe(liquidProfile,liquidMat,true);
+petLathe(profile,petMat);
+let surface=new T.MeshPhysicalMaterial({color:0x170503,roughness:.24,clearcoat:.65,envMapIntensity:.65,side:T.DoubleSide});
+let liquidSurface=add(0,new T.CircleGeometry(fr-.001,128),surface,fillY+.0005);liquidSurface.rotation.x=-Math.PI/2;
+rim(0,fr,fillY,.006,new T.MeshPhongMaterial({color:0x4e2915,shininess:100,specular:0x9b765a,transparent:true,opacity:.50}));
+for(let [y,rad,th] of [[1.96,.282,.019],[2.045,.293,.018],[2.075,.294,.013],[2.12,.28,.014]]){let m=add(0,new T.TorusGeometry(rad,th,12,128),ringPET,y);m.rotation.x=Math.PI/2;m.renderOrder=4}
+let capMat=new T.MeshPhysicalMaterial({color:0xdc0717,roughness:.30,metalness:0,clearcoat:.55,envMapIntensity:.55});
+lat(0,capMat,[0,2.09],[.297,2.09],[.309,2.112],[.312,2.15],[.311,2.35],[.303,2.39],[.278,2.415],[0,2.415]);
+cyl(0,.306,.051,2.075,capMat);
+rim(0,.309,2.108,.010,capMat);
+for(let j=0;j<68;j++){let a=j*Math.PI*2/68,b=cyl(0,.0085,.205,2.251,capMat);b.position.x=.310*Math.cos(a);b.position.z=.310*Math.sin(a)}
+maps[0].offset.x=.437;maps[0].repeat.y=565/682;maps[0].offset.y=53/682;
+let labelMat=new T.MeshPhongMaterial({color:0xffffff,map:maps[0],shininess:65,specular:0x252525});
+const labPts=profile.filter(([rr,yy])=>yy>=-.72&&yy<=.50).map(([rr,yy])=>[rr+.007,yy]);
+let lg=new T.LatheGeometry(labPts.map(([rr,yy])=>new T.Vector2(rr,yy)),160);
+// The label's v coordinate follows physical height rather than segment count.
+let lp=lg.attributes.position,luv=lg.attributes.uv;for(let n=0;n<lp.count;n++)luv.setY(n,(lp.getY(n)+.72)/1.22);luv.needsUpdate=true;add(0,lg,labelMat);
+
 lat(1,gold,[0,-2.17],[.91,-2.17],[1.03,-2.05],[1.08,-1.9],[1.08,1.9],[.94,2.12],[.94,2.18])
 maps[1].repeat.x=2;maps[1].offset.x=.5
 cyl(1,1.085,3.81,0,mat(0xffffff,68,0x666455,maps[1]))
@@ -45,10 +140,10 @@ let stars=new T.BufferGeometry,pts=[];for(let j=0;j<430;j++)pts.push(Math.random
 stars.setAttribute('position',new T.Float32BufferAttribute(pts,3));let dust=new T.Points(stars,new T.PointsMaterial({size:.026,color:0xffdfac,transparent:true,opacity:.64}));scene.add(dust)
 function size(){let w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/h;camera.position.z=Math.max(i===2?11.7:10.7,(i===2?10.8:5.4)/camera.aspect);camera.updateProjectionMatrix();r?.setSize(w,h)}
 function play(v){run=v;$('#pause').textContent=v?'Пауза':'Вращать';if(!r){let el=$('#fallback');el.style.animationPlayState=v?'running':'paused';if(v)el.style.animationName='spin'}}
-function front(){pitch=[.09,.24,.94][i];yaw=0;age=0}
+function front(){pitch=[.04,.24,.94][i];yaw=0;age=0}
 function load(){i=0;root.clear();root.add(models[i]);front();play(true);size();if(!r)$('#fallback').src=images[i]
 $('main').style.setProperty('--glow',['#b01d2b','#946523','#733765'][i]);$('h1').textContent=['Simcoe-Citra ИРА','Масло рапсовое','Alivaria PC & SCh'][i];document.querySelectorAll('a').forEach((a,j)=>a.classList.toggle('active',i===j))}
-onhashchange=load;onresize=size;load()
+onhashchange=load;onresize=size;load();requestAnimationFrame(size);if(typeof ResizeObserver!=='undefined')new ResizeObserver(size).observe(stage)
 $('#pause').onclick=()=>play(!run);$('#reset').onclick=()=>{front();play(false);if(!r){let el=$('#fallback');el.style.animationName='none';el.style.transform='rotateY(0)'}}
 stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];play(false)}
 stage.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.014;pitch=Math.min(1.56,Math.max(-1.45,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]}

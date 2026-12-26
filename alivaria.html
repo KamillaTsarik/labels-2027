@@ -1,10 +1,39 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Зимняя серия • 08.01.2027</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10080c;color:#fff;font:16px system-ui;text-align:center}main{display:flex;flex-direction:column;min-height:620px;height:100svh;padding:22px 12px;align-items:center;background:radial-gradient(ellipse at 50% 46%,var(--glow,#9e2027),transparent 68%),linear-gradient(#140910,#201015 78%,#10080c);overflow:hidden}header{letter-spacing:.22em;font-size:12px;color:#ffe2b3;font-weight:600}h1{font:italic clamp(29px,5vw,54px) Georgia;margin:8px 0 0}section{position:relative;width:100%;flex:1;min-height:260px}section:before{content:"";position:absolute;bottom:2%;left:25%;width:50%;height:9%;background:radial-gradient(ellipse,#0009,transparent 67%)}canvas{position:absolute;inset:0;touch-action:none;cursor:grab}button,a{color:white;cursor:pointer;background:#ffffff0d;border:1px solid #ffffff47;border-radius:30px;padding:10px 18px;font:inherit}button:hover,a:hover,a.active{background:#fff2d7;color:#2b1414}nav{display:flex;gap:8px;justify-content:center}a{border-radius:14px;text-decoration:none;display:grid;gap:5px;justify-items:center;padding:7px;width:clamp(96px,29vw,172px);font-size:14px}img{width:100%;height:52px;object-fit:contain;border-radius:6px}footer{display:flex;gap:10px;margin:6px 0 18px}#fallback{height:100%;width:100%;position:absolute;inset:0;object-fit:contain;animation:spin 9s infinite linear}@keyframes spin{to{transform:rotateY(360deg)}}small{margin-top:9px;color:#ecd6cb}
+*{box-sizing:border-box}body{margin:0;background:#10080c;color:#fff;font:16px system-ui;text-align:center}main{display:flex;flex-direction:column;min-height:620px;height:100svh;padding:22px 12px;align-items:center;background:radial-gradient(ellipse at 50% 46%,var(--glow,#9e2027),transparent 68%),linear-gradient(#140910,#201015 78%,#10080c);overflow:hidden}header{letter-spacing:.22em;font-size:12px;color:#ffe2b3;font-weight:600}h1{font:italic clamp(29px,5vw,54px) Georgia;margin:8px 0 0}section{position:relative;width:100%;flex:1;min-height:260px;overflow:hidden}section:before{content:"";position:absolute;bottom:2%;left:25%;width:50%;height:9%;background:radial-gradient(ellipse,#0009,transparent 67%)}canvas{position:absolute;inset:0;max-width:100%;max-height:100%;touch-action:none;cursor:grab}button,a{color:white;cursor:pointer;background:#ffffff0d;border:1px solid #ffffff47;border-radius:30px;padding:10px 18px;font:inherit}button:hover,a:hover,a.active{background:#fff2d7;color:#2b1414}nav{display:flex;gap:8px;justify-content:center}a{border-radius:14px;text-decoration:none;display:grid;gap:5px;justify-items:center;padding:7px;width:clamp(96px,29vw,172px);font-size:14px}img{width:100%;height:52px;object-fit:contain;border-radius:6px}footer{display:flex;gap:10px;margin:6px 0 18px}#fallback{height:100%;width:100%;position:absolute;inset:0;object-fit:contain;animation:spin 9s infinite linear}@keyframes spin{to{transform:rotateY(360deg)}}small{margin-top:9px;color:#ecd6cb}
+footer{flex-wrap:wrap;justify-content:center;max-width:100%;gap:8px} #musicToggle[aria-pressed="true"]{border-color:#f5ba72;background:#ffffff12} @media(max-width:480px){footer{gap:5px}footer button{font-size:13px;padding:9px 11px}main{padding-bottom:12px}}
 </style>
 <main><header>ЗИМНЯЯ СЕРИЯ · 08.01.2027</header><h1></h1><section></section><small>Потяните, чтобы повернуть</small>
-<footer><button id="pause">Пауза</button><button id="reset">Вид спереди</button></footer>
-</main>
+<footer><button id="pause">Пауза</button><button id="reset">Вид спереди</button><button id="musicToggle" type="button" aria-pressed="false">♪ Вкл. звук</button></footer>
+<audio id="holidayMusic" src="./jingle-bells.mp3" autoplay loop preload="auto" playsinline></audio>
+</main><script>(()=> {
+ const audio=document.getElementById('holidayMusic'),button=document.getElementById('musicToggle');
+ let userOff=false;
+ function refresh(){
+   const playing=!audio.paused;
+   button.textContent=playing?'♪ Выкл. звук':'♪ Вкл. звук';
+   button.setAttribute('aria-pressed',String(playing));
+   button.setAttribute('aria-label',playing?'Выключить новогоднюю музыку':'Включить новогоднюю музыку');
+ }
+ function start(){
+   if(userOff||!audio.paused)return;
+   try{const p=audio.play();if(p&&p.catch)p.catch(refresh);}catch(err){refresh();}
+ }
+ function unlock(e){
+   if(e.target instanceof Element&&e.target.closest('#musicToggle'))return;
+   if(!userOff&&audio.paused)start();
+ }
+ button.addEventListener('click',()=>{
+   if(!audio.paused){userOff=true;audio.autoplay=false;audio.pause();}
+   else{userOff=false;start();}
+   refresh();
+ });
+ ['play','playing','pause','ended','error'].forEach(e=>audio.addEventListener(e,refresh));
+ // Browsers that allow audible autoplay play on entry. Otherwise wait for the first real gesture.
+ ['pointerdown','pointerup','touchend','click','keydown'].forEach(e=>document.addEventListener(e,unlock,{capture:true,passive:true}));
+ refresh();start();
+})();
+</script>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -76,7 +105,7 @@ function play(v){run=v;$('#pause').textContent=v?'Пауза':'Вращать';i
 function front(){pitch=[.09,.07,.94][i];yaw=0;age=0}
 function load(){i=1;root.clear();root.add(models[i]);front();play(true);size();if(!r)$('#fallback').src=images[i]
 $('main').style.setProperty('--glow',['#b01d2b','#526e22','#733765'][i]);$('h1').textContent=['Simcoe-Citra ИРА','Масло рапсовое','Alivaria PC & SCh'][i];document.querySelectorAll('a').forEach((a,j)=>a.classList.toggle('active',i===j))}
-onhashchange=load;onresize=size;load()
+onhashchange=load;onresize=size;load();requestAnimationFrame(size);if(typeof ResizeObserver!=='undefined')new ResizeObserver(size).observe(stage)
 $('#pause').onclick=()=>play(!run);$('#reset').onclick=()=>{front();play(false);if(!r){let el=$('#fallback');el.style.animationName='none';el.style.transform='rotateY(0)'}}
 stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];play(false)}
 stage.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.014;pitch=Math.min(1.56,Math.max(-1.45,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]}
