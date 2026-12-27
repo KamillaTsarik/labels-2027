@@ -127,33 +127,63 @@ const topMap=makeCanvasTexture(1024,1024,(c,w,h)=>{
 });
 const orangeMat=boardMat(0xffffff,sideMap),frontMat=boardMat(0xffffff,frontMap),backMat=boardMat(0xffffff,rearMap),pinkMat=boardMat(0xffffff,cornerMap),topMat=boardMat(0xffffff,topMap);
 const lidOrange=boardMat(0xf58220),lidPink=boardMat(0xe99bb9);
+const orangeScore=boardMat(0x9f471d),pinkScore=boardMat(0xb96683);
+const bottomMap=makeCanvasTexture(1024,1024,(c,w,h)=>{
+ paperPattern(c,w,h,orangeBase,61);
+ // Color-printed underside in the same orange, blush-pink and warm yellow palette.
+ c.fillStyle='#f4b3ca';c.beginPath();c.moveTo(0,0);c.lineTo(238,0);c.bezierCurveTo(185,106,86,132,0,214);c.closePath();c.fill();
+ c.fillStyle='#e99bb9';c.beginPath();c.moveTo(w,h);c.lineTo(w-254,h);c.bezierCurveTo(w-166,h-112,w-60,h-117,w,h-246);c.closePath();c.fill();
+ c.fillStyle='#f8c85d';c.beginPath();c.moveTo(w,0);c.lineTo(w-178,0);c.bezierCurveTo(w-150,130,w-56,166,w,224);c.closePath();c.fill();
+ c.fillStyle='#ffe1ae';c.beginPath();c.moveTo(0,h);c.lineTo(158,h);c.bezierCurveTo(115,h-78,52,h-108,0,h-153);c.closePath();c.fill();
+ // Restrained scored fold accents, without exposed brown cardboard.
+ c.strokeStyle='rgba(132,55,28,.14)';c.lineWidth=2;c.strokeRect(22,22,w-44,h-44);
+});
+const bottomMat=boardMat(0xffffff,bottomMap);
 const boxW=4.24,half=boxW/2,cut=.48;
 const outline=[[-half+cut,half],[half-cut,half],[half,half-cut],[half,-half],[-half,-half],[-half,half-cut]];
-function panelShape(points,mat,y){
- let s=new T.Shape();points.forEach(([x,z],j)=>j?s.lineTo(x,-z):s.moveTo(x,-z));s.closePath();
- let g=new T.ShapeGeometry(s);let pos=g.attributes.position,uv=g.attributes.uv;
- for(let j=0;j<pos.count;j++)uv.setXY(j,(pos.getX(j)+half)/boxW,(pos.getY(j)+half)/boxW);uv.needsUpdate=true;
- let o=add(2,g,mat,y);o.rotation.x=-Math.PI/2;return o;
-}
-function wall(a,b,y,h,thick,outer,inner=innerBoard){
- const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
- const geo=new T.BoxGeometry(len+.008,h,thick);
- const m=new T.Mesh(geo,[rawBoard,rawBoard,boardEdge,boardEdge,outer,inner]);
- m.position.set((a[0]+b[0])/2,y,(a[1]+b[1])/2);m.rotation.y=-Math.atan2(dz,dx);models[2].add(m);return m;
-}
-panelShape(outline,rawBoard,-.248);
-let under=panelShape(outline,rawBoard,-.254);under.rotation.x=Math.PI/2;
 const sideMats=[frontMat,pinkMat,orangeMat,backMat,orangeMat,pinkMat];
-for(let j=0;j<outline.length;j++){
- const a=outline[j],b=outline[(j+1)%outline.length];
- wall(a,b,-.034,.434,.040,sideMats[j]);
- // A dark score identifying where the lid meets the lower tray.
- wall(a,b,.184,.016,.043,seamDark);
- const flMat=j===1||j===5?lidPink:lidOrange;
- wall(a,b,.215,.047,.049,flMat);
+const isPink=j=>j===1||j===5;
+const ring=(y,inset=0)=>outline.map(([x,z])=>[x*(half-inset)/half,y,z*(half-inset)/half]);
+function faceMesh(positions,uvs,material){
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions.flat(),3));
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uvs.flat(),2));
+ geo.computeVertexNormals();
+ return add(2,geo,material);
 }
-// Top lid sits over the box, no floating layers or round corners.
-panelShape(outline,topMat,.242);
+// Every consecutive panel shares the exact same ring vertices: no overlapping
+// box primitives, mirrored chamfers, protruding corners or open joints.
+function cap(vertices,material,top){
+ let ps=[],uv=[];
+ const y=vertices[0][1],center=[0,y,0];
+ const tex=([x,_,z])=>[(x+half)/boxW,(half-z)/boxW];
+ for(let j=0;j<vertices.length;j++){
+  const a=vertices[j],b=vertices[(j+1)%vertices.length];
+  const tri=top?[center,a,b]:[center,b,a];
+  ps.push(...tri);uv.push(...tri.map(tex));
+ }
+ return faceMesh(ps,uv,material);
+}
+function band(low,high,matFor){
+ for(let j=0;j<low.length;j++){
+  const k=(j+1)%low.length;
+  faceMesh([low[j],low[k],high[k],low[j],high[k],high[j]],[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]],matFor(j));
+ }
+}
+const bottom=ring(-.25,.015),floorEdge=ring(-.232),trayTop=ring(.174),
+ scoreLower=ring(.181,.005),scoreUpper=ring(.19,.005),lidStart=ring(.197),
+ lidEdge=ring(.225),topRing=ring(.242,.014);
+const edgeMat=j=>isPink(j)?lidPink:lidOrange;
+const scoreMat=j=>isPink(j)?pinkScore:orangeScore;
+cap(bottom,bottomMat,false);
+band(bottom,floorEdge,edgeMat);
+band(floorEdge,trayTop,j=>sideMats[j]);
+band(trayTop,scoreLower,edgeMat);
+band(scoreLower,scoreUpper,scoreMat);
+band(scoreUpper,lidStart,edgeMat);
+band(lidStart,lidEdge,edgeMat);
+band(lidEdge,topRing,edgeMat);
+cap(topRing,topMat,true);
 let stSize=boxW*(25/30),stGeo=new T.PlaneGeometry(stSize,stSize);
 let labelMat=new T.MeshStandardMaterial({color:0xffffff,map:squareLabel,roughness:.79,metalness:0,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
 let sticker=add(2,stGeo,labelMat,.247);sticker.rotation.x=-Math.PI/2;
